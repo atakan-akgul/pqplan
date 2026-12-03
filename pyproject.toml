@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqplan"
+version = "0.1.0"
+description = "Spring Boot uygulamaları için kuantum sonrası kriptografiye (PQC) geçiş planlayıcısı"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+pqplan = "pqplan.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pqplan = ["data/*.yaml"]
