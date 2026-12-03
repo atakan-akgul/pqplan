@@ -26,9 +26,36 @@ class LibraryFinding:
 
 
 @dataclass
+class Occurrence:
+    location: str  # proje köküne göre göreli yol
+    line: int | None = None
+
+
+@dataclass
+class CryptoFinding:
+    """Bir kriptografi kullanımı (konfigürasyon, kütüphane kullanımı vb.).
+
+    usage_type karar tablosunun S1 sorusudur: KE (anahtar değişimi/taşıma, gizlilik), SIG (imza),
+    SYM (simetrik/özet/MAC/parola özeti), PQC (zaten kuantum sonrası).
+    """
+
+    name: str
+    asset_type: str  # protocol | algorithm | related-crypto-material
+    usage_type: str  # KE | SIG | SYM | PQC
+    source: str  # config | library-usage | ...
+    definition: str  # config | code
+    component: str  # ilgili bileşen (bilgi tabanı anahtarı), ör. spring-boot, kafka-clients
+    occurrences: list[Occurrence] = field(default_factory=list)
+    algorithms: list[str] = field(default_factory=list)
+    attributes: dict[str, str] = field(default_factory=dict)
+    implicit: bool = False  # algoritma yazılmamış, varsayılandan geliyor
+
+
+@dataclass
 class ScanResult:
     project_name: str
     project_version: str | None
     libraries: list[LibraryFinding] = field(default_factory=list)
     excluded: list[LibraryFinding] = field(default_factory=list)  # ör. yalnızca test kapsamında
+    findings: list[CryptoFinding] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)

@@ -1,0 +1,22 @@
+# SSL bundle profili (Spring Boot 3.1+): sertifika/anahtar bir kez tanımlanır, adıyla kullanılır.
+spring:
+  ssl:
+    bundle:
+      pem:
+        web-server:                         # CASE C-TLS-04
+          keystore:
+            certificate: classpath:tls/ec/server-ec.crt
+            private-key: classpath:tls/ec/server-ec.key
+        kafka-client:                       # CASE C-KAF-04
+          truststore:
+            certificate: classpath:tls/ca/root-ca.crt
+  kafka:                                    # CASE C-KAF-04
+    bootstrap-servers: kafka.internal.example.org:9093
+    security:
+      protocol: SSL
+    ssl:
+      bundle: kafka-client
+
+server:
+  ssl:
+    bundle: web-server                      # CASE C-TLS-04

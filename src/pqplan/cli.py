@@ -2,7 +2,7 @@
 
     pqplan scan <proje-dizini> --out <çıktı-dizini> [--dep-tree <dosya> | --run-maven]
 
-Sürüm 0.1: yalnızca Maven bağımlılık tarayıcısı. Sonraki sürümler: konfigürasyon tarayıcısı,
+Sürüm 0.2: Maven bağımlılık tarayıcısı + Spring/Kafka konfigürasyon tarayıcısı. Sonraki sürümler:
 Semgrep kuralları, CBOMkit CBOM'u ile birleştirme (--cbomkit), önceliklendirme ve öneri.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import __version__
 from .cbom import write_cbom
-from .scanners import maven
+from .scanners import maven, spring_config
 
 
 def _summary(result) -> str:
@@ -22,6 +22,12 @@ def _summary(result) -> str:
     for lib in result.libraries:
         kind = "doğrudan" if lib.direct else "geçişli: " + " > ".join(lib.path[:-1])
         lines.append(f"  - {lib.group}:{lib.artifact}:{lib.version} [{lib.maven_scope}] ({lib.catalog_id}; {kind})")
+    lines.append(f"Konfigürasyondan kriptografi kullanımları: {sum(1 for f in result.findings if f.source == 'config')}")
+    for f in result.findings:
+        locs = ", ".join(f"{o.location}:{o.line}" for o in f.occurrences[:3])
+        algs = f" [{', '.join(f.algorithms)}]" if f.algorithms else ""
+        imp = " (örtük)" if f.implicit else ""
+        lines.append(f"  - {f.name}{algs}{imp} — {f.usage_type}, profil: {f.attributes.get('profile', '-')} — {locs}")
     if result.excluded:
         lines.append(f"Kapsam dışı (yalnızca test): {len(result.excluded)}")
         for lib in result.excluded:
@@ -41,6 +47,9 @@ def cmd_scan(args) -> int:
         if tree is None:
             print("Uyarı: mvn bulunamadı; yalnızca pom.xml taranacak.", file=sys.stderr)
     result = maven.scan(project, dep_tree=tree)
+    findings, notes = spring_config.scan(project)
+    result.findings.extend(findings)
+    result.notes.extend(notes)
     write_cbom(result, out / "cbom.json")
     summary = _summary(result)
     (out / "summary.txt").write_text(summary + "\n", encoding="utf-8")

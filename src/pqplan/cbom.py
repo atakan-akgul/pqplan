@@ -35,6 +35,33 @@ def build_cbom(result: ScanResult) -> dict:
             comp["evidence"] = {"occurrences": [occ]}
         components.append(comp)
 
+    for i, f in enumerate(result.findings, start=1):
+        crypto: dict = {"assetType": f.asset_type}
+        if f.asset_type == "protocol":
+            pp: dict = {"type": "tls"}
+            versions = [v for v in (f.attributes.get("enabled-protocols") or f.attributes.get("ssl.enabled.protocols")
+                                    or f.attributes.get("protocol") or "").split(",") if v.strip()]
+            if versions:
+                pp["version"] = ",".join(v.strip() for v in versions)
+            if f.algorithms:
+                pp["cipherSuites"] = [{"name": a} for a in f.algorithms]
+            crypto["protocolProperties"] = pp
+        elif f.asset_type == "algorithm":
+            crypto["algorithmProperties"] = {"primitive": "signature" if f.usage_type == "SIG" else "other"}
+        comp = {
+            "type": "cryptographic-asset",
+            "bom-ref": f"pqplan:{f.source}:{i}",
+            "name": f.name,
+            "cryptoProperties": crypto,
+            "evidence": {"occurrences": [{"location": o.location, **({"line": o.line} if o.line else {})}
+                                         for o in f.occurrences]},
+            "properties": _props(source=f.source, definition=f.definition, usage_type=f.usage_type,
+                                 component=f.component, algorithms=",".join(f.algorithms) or None,
+                                 implicit=str(f.implicit).lower())
+                          + [{"name": f"pqplan:attr:{k}", "value": str(v)} for k, v in f.attributes.items()],
+        }
+        components.append(comp)
+
     return {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",

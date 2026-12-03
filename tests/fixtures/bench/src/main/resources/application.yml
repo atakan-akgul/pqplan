@@ -1,0 +1,46 @@
+# Ödeme bildirim hizmeti – varsayılan konfigürasyon.
+# Vaka işaretleri: "# CASE <id>" yorumu, kriptografiyi belirleyen bloğun ilk satırındadır.
+# Eşleştirme: işaretli satır + ondan daha içeride (girintili) olan alt satırlar o vakanın bölgesidir.
+
+spring:
+  application:
+    name: pqc-bench
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:                                # CASE C-OA-01
+          jwk-set-uri: https://auth.example.org/.well-known/jwks.json
+          jws-algorithms: RS256,ES256
+          # jws-algorithms: PS512           # CASE N-02 (yorum satırı; etkin değil)
+
+  kafka:                                    # CASE C-KAF-01
+    bootstrap-servers: kafka.internal.example.org:9093
+    security:
+      protocol: SSL
+    ssl:
+      key-store-location: classpath:tls/p12/kafka-client.p12
+      key-store-password: ${KAFKA_KEYSTORE_PASSWORD:changeit}
+      key-store-type: PKCS12
+      trust-store-location: classpath:tls/ca/truststore.p12
+      trust-store-password: ${KAFKA_TRUSTSTORE_PASSWORD:changeit}
+      trust-store-type: PKCS12
+    properties:                             # CASE C-KAF-03
+      ssl.enabled.protocols: TLSv1.3
+      ssl.cipher.suites: TLS_AES_256_GCM_SHA384
+
+server:
+  port: 8443
+  ssl:                                      # CASE C-TLS-01
+    enabled: true
+    key-store: classpath:tls/p12/server.p12
+    key-store-type: PKCS12
+    key-store-password: ${SERVER_KEYSTORE_PASSWORD:changeit}
+    key-alias: server
+    enabled-protocols: TLSv1.2,TLSv1.3
+    ciphers: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_AES_256_GCM_SHA384
+
+notification:
+  retry:
+    backoff-algorithm: exponential          # CASE N-08 (uygulamaya özgü ayar; kriptografi değil)
+    max-attempts: 5

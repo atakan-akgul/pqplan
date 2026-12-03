@@ -1,0 +1,8 @@
+# Kurumsal kimlik sağlayıcı profili. Algoritma yazılmamıştır: Spring Security'nin NimbusJwtDecoder'ı
+# varsayılan olarak yalnızca RS256'ya güvenir (Spring Security 7.2 referans dokümantasyonu).
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:                                # CASE C-OA-02 (örtük RS256)
+          jwk-set-uri: https://idp.example.org/oauth2/jwks

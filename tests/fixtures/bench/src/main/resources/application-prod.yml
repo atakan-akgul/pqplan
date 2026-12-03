@@ -1,0 +1,8 @@
+# Üretim profili: değerler ortam değişkenlerinden gelir (${...} yer tutucuları).
+server:
+  ssl:                                      # CASE C-TLS-05
+    enabled: true
+    key-store: ${TLS_KEYSTORE_PATH}
+    key-store-type: ${TLS_KEYSTORE_TYPE:PKCS12}
+    key-store-password: ${TLS_KEYSTORE_PASSWORD}
+    enabled-protocols: TLSv1.3

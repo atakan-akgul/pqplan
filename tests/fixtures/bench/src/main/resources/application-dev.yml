@@ -1,0 +1,6 @@
+# Geliştirme profili: TLS kapalı. Anahtar deposu ayarları kalmış olsa da kullanılmaz.
+server:
+  ssl:                                      # CASE N-01 (enabled: false; kriptografi yok)
+    enabled: false
+    key-store: classpath:tls/p12/server.p12
+    key-store-type: PKCS12

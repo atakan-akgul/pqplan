@@ -1,0 +1,9 @@
+# Bildirim olayları profili: Kafka'ya SASL_SSL + SCRAM-SHA-512 ile bağlanılır.
+spring:
+  kafka:                                    # CASE C-KAF-02
+    bootstrap-servers: kafka.internal.example.org:9094
+    security:
+      protocol: SASL_SSL
+    properties:
+      sasl.mechanism: SCRAM-SHA-512
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USER}" password="${KAFKA_PASSWORD}";

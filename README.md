@@ -12,6 +12,7 @@ Hedeflenen üç katman:
 | Sürüm | İçerik |
 |---|---|
 | 0.1.0 (Aralık 2026) | Maven bağımlılık tarayıcısı (pom.xml + `mvn dependency:tree` çıktısı), CycloneDX 1.6 çıktısı |
+| 0.2.0 (Aralık 2026) | Spring/Kafka konfigürasyon tarayıcısı (server.ssl, SSL bundle'ları, OAuth2 resource server JWT, Kafka TLS/SASL) |
 
 ## Kurulum ve kullanım
 ```
@@ -30,6 +31,20 @@ pqplan scan <proje-dizini> --out <çıktı-dizini> --dep-tree dependency-tree.tx
   bağımlılıklar taranır ve bu durum özette not edilir.
 - Maven kapsamı `test` olan bağımlılıklar üretim envanterine alınmaz, özetin "kapsam dışı" bölümünde listelenir.
 - Her bileşen için `pqplan:path` özelliği, kök projeden o bağımlılığa giden zinciri verir.
+
+## Konfigürasyon tarayıcısı
+`src/main/resources/application*.yml|yaml|properties` (ve `bootstrap*`) dosyalarını okur:
+- **Sunucu TLS'i** (`server.ssl.*`): `enabled: false` ise bulgu üretmez; anahtar deposu yolu/türü, protokoller,
+  şifre takımları ve mTLS (`client-auth`) özellik olarak yazılır. Böylece Theia'nın içini okuyamadığı parolalı
+  PKCS12 deposunun hangi TLS uç noktasında kullanıldığı envantere girer.
+- **SSL bundle'ları** (`spring.ssl.bundle.{jks,pem}.<ad>`): tanım ve kullanıldığı yer (`server.ssl.bundle`,
+  `spring.kafka.ssl.bundle`) birbirine bağlanır.
+- **OAuth2 resource server JWT**: `jws-algorithms` yoksa Spring Security'nin varsayılanı RS256 **örtük** olarak
+  raporlanır.
+- **Kafka** (`spring.kafka[.producer|.consumer|.admin|.streams]`): `security.protocol` SSL/SASL_SSL, `ssl.*`,
+  `properties.ssl.*`, `properties.sasl.mechanism` (PLAINTEXT için TLS bulgusu üretilmez).
+- Spring'in gevşek bağlama kuralına uygun olarak `keyStore`, `key-store`, `key_store` aynı kabul edilir;
+  çok belgeli YAML ve `spring.config.activate.on-profile` desteklenir; yorumlar yok sayılır.
 
 ## Testler
 ```

@@ -1,0 +1,11 @@
+# İş ortağı entegrasyonu profili: karşılıklı TLS (mTLS) ile kişisel veri aktarımı.
+server:
+  ssl:                                      # CASE C-TLS-03
+    enabled: true
+    client-auth: need
+    key-store: classpath:tls/p12/server.p12
+    key-store-type: PKCS12
+    key-store-password: ${SERVER_KEYSTORE_PASSWORD:changeit}
+    trust-store: classpath:tls/ca/truststore.p12
+    trust-store-type: PKCS12
+    trust-store-password: ${TRUSTSTORE_PASSWORD:changeit}

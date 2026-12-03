@@ -1,0 +1,7 @@
+# Çevrimdışı doğrulama profili: JWT imzası sunucudaki bir RSA açık anahtar dosyasıyla doğrulanır.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:                                # CASE C-OA-03
+          public-key-location: file:/etc/pqc-bench/issuer-public.pem

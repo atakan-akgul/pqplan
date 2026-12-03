@@ -65,7 +65,7 @@ class Scan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rc = cli.main(["scan", str(FIX), "--dep-tree", str(FIX / "dependency-tree.txt"), "--out", d])
             self.assertEqual(rc, 0)
-            bom = json.load(open(Path(d) / "cbom.json", encoding="utf-8"))
+            bom = json.loads((Path(d) / "cbom.json").read_text(encoding="utf-8"))
             self.assertTrue(bom["components"])
 
 
